@@ -5,6 +5,28 @@ date: 2020-07-03 23:00:00 +0800
 tags: Algorithm Leetcode
 ---
 
+### "22. Generate Parentheses"
+
+```Go
+func generateParenthesis(n int) (ret []string) {
+    if n == 0 {
+        return []string{""}
+    } else if n == 1 {
+        return []string{"()"}
+    }
+
+    for i := 0; i < n; i++ {
+        for _, l := range generateParenthesis(i) {
+            for _, r := range generateParenthesis(n-i-1) {
+                ret = append(ret, l + "(" + r + ")")
+            }
+        }
+    }
+
+    return ret
+}
+```
+
 ### "101. Symmetric Tree"
 
 ```Go

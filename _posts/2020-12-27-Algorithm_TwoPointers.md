@@ -156,6 +156,49 @@ func threeSum(nums []int) (ret [][]int) {
 }
 ```
 
+### "18. 4Sum"
+
+```Go
+func fourSum(nums []int, target int) (ret [][]int) {
+    sort.Ints(nums)
+    n := len(nums)
+
+    for i := 0; i < n-3; i++ {
+        if i > 0 && nums[i] == nums[i-1] || nums[i] + nums[n-3] + nums[n-2] + nums[n-1] < target {
+            continue
+        }
+
+        for j := i+1; j < n-2; j++ {
+            if j > i+1 && nums[j] == nums[j-1] || nums[i] + nums[j] + nums[n-2] + nums[n-1] < target {
+                continue
+            }
+
+            l, r := j+1, n-1
+            for l < r {
+                sum := nums[i] + nums[j] + nums[l] + nums[r]
+                if sum == target {
+                    ret = append(ret, []int{nums[i], nums[j], nums[l], nums[r]})
+                }
+
+                if sum > target {
+                    r--
+                    for l < r && nums[r] == nums[r+1] {
+                        r--
+                    }
+                } else {
+                    l++
+                    for l < r && nums[l] == nums[l-1] {
+                        l++
+                    }
+                }
+            }
+        }
+    }
+
+    return ret
+}
+```
+
 ### "42. Trapping Rain Water" Golang
 
 ```Go

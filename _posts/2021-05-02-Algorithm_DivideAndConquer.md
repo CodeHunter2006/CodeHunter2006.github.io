@@ -33,6 +33,53 @@ func intToRoman(num int) string {
 }
 ```
 
+### "23. Merge k Sorted Lists"
+
+```Go
+func mergeKLists(lists []*ListNode) *ListNode {
+    if len(lists) == 0 {
+        return nil
+    }
+
+    // 合并左右两边的链表，返回合并后结果
+    var merge func(l, r int) *ListNode
+    merge = func(l, r int) *ListNode {
+        if l == r {
+            return lists[l]
+        }
+        m := l + (r-l)/2
+        l1 := merge(l, m)
+        l2 := merge(m+1, r)
+
+        return mergeList(l1, l2)
+    }
+
+    return merge (0, len(lists)-1)
+}
+
+func mergeList(l, r *ListNode) *ListNode {
+    dummy := &ListNode{}
+    pre := dummy
+
+    for l != nil && r != nil {
+        if l.Val < r.Val {
+            pre.Next, l = l, l.Next
+        } else {
+            pre.Next, r = r, r.Next
+        }
+        pre = pre.Next
+    }
+
+    if l != nil {
+        pre.Next = l
+    } else if r != nil {
+        pre.Next = r
+    }
+
+    return dummy.Next
+}
+```
+
 ### "241. Different Ways to Add Parentheses"
 
 ```Go

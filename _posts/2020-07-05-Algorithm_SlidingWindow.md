@@ -44,6 +44,49 @@ func maxSlidingWindow(nums []int, k int) []int {
 }
 ```
 
+### "30. Substring with Concatenation of All Words"
+
+```Go
+func findSubstring(s string, words []string) (res []int) {
+	if len(words) == 0 || s == "" {
+		return nil
+	}
+	wordMap := make(map[string]int)
+	for _, w := range words {
+		wordMap[w]++
+	}
+
+	wordLen, wordCnt := len(words[0]), len(words)
+	for i := range wordLen {
+		l := i
+		win := make(map[string]int)
+		cnt := 0
+		for r := l; r+wordLen <= len(s); r += wordLen {
+			word := s[r : r+wordLen]
+			if needCnt, ok := wordMap[word]; ok {
+				cnt++
+				win[word]++
+				for win[word] > needCnt {
+					lw := s[l : l+wordLen]
+					win[lw]--
+					cnt--
+					l += wordLen
+				}
+				if cnt == wordCnt {
+					res = append(res, l)
+				}
+			} else {
+				cnt = 0
+				win = make(map[string]int)
+				l = r + wordLen
+			}
+		}
+	}
+
+	return res
+}
+```
+
 ### "214. Shortest Palindrome" RollingHash
 
 ```Go
@@ -87,6 +130,36 @@ func characterReplacement(s string, k int) int {
 }
 ```
 
+### "438. Find All Anagrams in a String"
+
+```Go
+func findAnagrams(s string, p string) (ret []int) {
+    m, n := len(s), len(p)
+    if m < n {
+        return nil
+    }
+    pArray, sArray := [26]int{}, [26]int{}
+    for i := 0; i < n; i++ {
+        pArray[p[i]-'a']++
+        sArray[s[i]-'a']++
+    }
+    if pArray == sArray {
+        ret = append(ret, 0)
+    }
+
+    for i := n; i < m; i++ {
+        sArray[s[i]-'a']++
+        sArray[s[i-n]-'a']--
+
+        if pArray == sArray {
+            ret = append(ret, i-n+1)
+        }
+    }
+
+    return ret
+}
+```
+
 ### "1438. Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit" SlidingWindow+MonotoneQueue Golang
 
 ```Go
@@ -115,13 +188,6 @@ func longestSubarray(nums []int, limit int) (ret int) {
         ret = max(ret, right-left+1)
     }
     return ret
-}
-
-func max(a, b int) int {
-    if a > b {
-        return a
-    }
-    return b
 }
 ```
 

@@ -7,6 +7,67 @@ tags: Algorithm Leetcode
 
 记录 SFS 的算法实现
 
+### "37. Sudoku Solver"
+
+```Go
+func solveSudoku(board [][]byte)  {
+    const n = 9
+    var visited [n]int
+    needFill := []int{}
+
+    for i := range n {
+        for j := range n {
+            index := i*9 + j
+            if board[i][j] == '.' {
+                needFill = append(needFill, index)
+            } else {
+                mask := 1<<(board[i][j]-'1')
+                gripIdx := (i/3)*3 + j/3
+                visited[i] |= mask
+                visited[j] |= mask<<9
+                visited[gripIdx] |= mask<<18
+            }
+        }
+    }
+
+    var search func() bool
+    search = func() bool {
+        if len(needFill) == 0 {
+            return true
+        }
+
+        index := needFill[len(needFill)-1]
+        needFill = needFill[:len(needFill)-1]
+        i, j := index/9, index%9
+        gripIdx := (i/3)*3 + j/3
+
+        for x := range 9 {
+            ch := '1' + byte(x)
+            mask := 1<<x
+
+            if (visited[i]&mask > 0) || (visited[j]&(mask<<9) > 0) || (visited[gripIdx]&(mask<<18) > 0) {
+                continue
+            }
+            board[i][j] = ch
+            visited[i] |= mask
+            visited[j] |= mask<<9
+            visited[gripIdx] |= mask<<18
+            if search() {
+                return true
+            }
+            visited[i] ^= mask
+            visited[j] ^= mask<<9
+            visited[gripIdx] ^= mask<<18
+        }
+
+        needFill = append(needFill, index)
+        return false
+    }
+
+    search()
+}
+```
+
 ### "39. Combination Sum"
 
 ```Go
@@ -24,6 +85,39 @@ func combinationSum(candidates []int, target int) (ret [][]int) {
             }
         }
     }
+    return ret
+}
+```
+
+### "47. Permutations II"
+
+```Go
+func permuteUnique(nums []int) (ret [][]int) {
+    sort.Ints(nums)
+    n := len(nums)
+    pre := []int{}
+    visited := make([]bool, n)
+
+    var dfs func(int)
+    dfs = func(idx int) {
+        if idx == n {
+            ret = append(ret, append([]int{}, pre...))
+            return
+        }
+        for i, num := range nums {
+            if visited[i] || i > 0 && !visited[i-1] && nums[i-1] == num {
+                continue
+            }
+
+            pre = append(pre, num)
+            visited[i] = true
+            dfs(idx+1)
+            visited[i] = false
+            pre = pre[:len(pre)-1]
+        }
+    }
+    dfs(0)
+
     return ret
 }
 ```

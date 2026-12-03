@@ -36,7 +36,7 @@ func Search(n int, f func(int) bool) int {
 	for i < j {
 		h := int(uint(i+j) >> 1) // avoid overflow when computing h
 		// i ≤ h < j
-		if !f(h) {
+		if !f(h) {  // f = func(i int) bool { return a[i] >= x }
 			i = h + 1 // preserves f(i-1) == false
 		} else {
 			j = h // preserves f(j) == true
@@ -92,6 +92,116 @@ func nextPermutation(nums []int)  {
     for i, j := l, len(nums)-1; i < j; i, j = i+1, j-1 {
         nums[i], nums[j] = nums[j], nums[i]
     }
+}
+```
+
+### "36. Valid Sudoku"
+
+```Go
+func isValidSudoku(board [][]byte) bool {
+    const n = 9
+    var visited [n]int
+
+    for i := range n {
+        for j := range n {
+            if board[i][j] == '.' {
+                continue
+            }
+
+            mask := 1<<(board[i][j]-'1')
+            gridIndex := (i/3)*3 + j/3
+            if (visited[i]&mask > 0) || (visited[j]&(mask<<9) > 0) || (visited[gridIndex]&(mask<<18) > 0) {
+                return false
+            }
+            visited[i] |= mask
+            visited[j] |= mask<<9
+            visited[gridIndex] |= mask<<18
+        }
+    }
+
+    return true
+}
+```
+
+### 41. First Missing Positive
+
+```Go
+// HashTable + Array
+func firstMissingPositive(nums []int) (ret int) {
+    n := len(nums)
+    abs := func(a int) int {
+        if a > 0 {
+            return a
+        }
+        return -1 * a
+    }
+
+    for i, num := range nums {
+        if num < 1 {
+            nums[i] = n+1
+        }
+    }
+
+    for _, num := range nums {
+        num = abs(num)
+        if num > n {
+            continue
+        }
+        nums[num-1] = -1 * abs(nums[num-1])
+    }
+
+    for i := range nums {
+        if nums[i] > 0 {
+            return i+1
+        }
+    }
+
+    return n+1
+}
+```
+
+```Go
+// 置换
+func firstMissingPositive(nums []int) (ret int) {
+    n := len(nums)
+
+    for i, num := range nums {
+        for 0 < num && num <= n && nums[num-1] != num {
+            nums[num-1], nums[i], num = nums[i], nums[num-1], nums[num-1]
+        }
+    }
+
+    for i := range nums {
+        if nums[i] != i+1 {
+            return i+1
+        }
+    }
+
+    return n+1
+}
+```
+
+### "42. Trapping Rain Water"
+
+```Go
+func trap(height []int) (ret int) {
+    n := len(height)
+    maxVal := 0
+    rMaxSli := make([]int, n)
+    for i := n-1; i >= 0; i-- {
+        rMaxSli[i] = maxVal
+        maxVal = max(maxVal, height[i])
+    }
+
+    maxVal = 0
+    for i, h := range height {
+        minH := min(maxVal, rMaxSli[i])
+        val := minH - h
+        ret += max(0, val)
+        maxVal = max(maxVal, h)
+    }
+
+    return ret
 }
 ```
 

@@ -11,24 +11,26 @@ tags: Algorithm Leetcode
 
 ```Go
 func search(nums []int, target int) (ret int) {
-    if len(nums) == 0 {
-        return -1
-    }
-    //defer func(){ fmt.Println(nums[0], nums[len(nums)-1], ret) }()
-    mid := len(nums)>>1
+    n := len(nums)
+    l, r := 0, n-1
+    for l <= r {
+        m := (l+r)/2
 
-    if nums[0] <= nums[len(nums)-1] {
-        if target > nums[len(nums)-1] || target < nums[0] {
-            return -1
-        } else if target == nums[mid] {
-            return mid
+        if nums[m] == target {
+            return m
+        } else if nums[l] <= nums[m] {
+            if nums[l] <= target && target < nums[m] {
+                r = m - 1
+            } else {
+                l = m + 1
+            }
+        } else {
+            if nums[m] < target && target <= nums[r] {
+                l = m + 1
+            } else {
+                r = m - 1
+            }
         }
-    }
-
-    if ret = search(nums[:mid], target); ret != -1 {
-        return ret
-    } else if ret = search(nums[mid:], target); ret != -1 {
-        return mid + ret
     }
 
     return -1
@@ -47,6 +49,26 @@ func searchRange(nums []int, target int) []int {
     }
     r := sort.SearchInts(nums, target + 1) - 1
     return []int{l, r}
+}
+```
+
+### "35. Search Insert Position"
+
+```Go
+// lowerbound
+func searchInsert(nums []int, target int) int {
+    l, r := -1, len(nums)
+
+    for l+1 < r {
+        m := (l+r)>>1
+        if nums[m] >= target {
+            r = m
+        } else {
+            l = m
+        }
+    }
+
+    return r
 }
 ```
 

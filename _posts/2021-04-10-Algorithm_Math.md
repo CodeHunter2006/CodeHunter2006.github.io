@@ -184,6 +184,43 @@ func intToRoman(num int) string {
 }
 ```
 
+### "29. Divide Two Integers"
+
+```Go
+func divide(dividend int, divisor int) (ret int) {
+    var abs func(int)int
+    abs = func(a int) int{
+        if a<0{
+            return -a
+        }
+        return a
+    }
+
+    sign:= (dividend>0 && divisor<0) || (dividend<0 && divisor>0)
+    dividend = abs(dividend)
+    divisor = abs(divisor)
+
+    for dividend>=divisor{
+        // d 除数 q 商
+        d, q := divisor, 1
+        for d<=dividend{
+            d, q = d<<1, q<<1
+        }
+        ret += q>>1
+        dividend = dividend - (d>>1)
+    }
+    if sign{
+        ret = ^ret+1
+    }
+
+    if ret < math.MinInt32 || ret > math.MaxInt32 {
+        return math.MaxInt32
+    }
+
+    return ret
+}
+```
+
 ### "65. Valid Number"
 
 ```C++

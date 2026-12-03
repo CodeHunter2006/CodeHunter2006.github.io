@@ -7,6 +7,35 @@ tags: Algorithm Leetcode
 
 记录 Linked List 的算法实现
 
+### "19. Remove Nth Node From End of List"
+
+```Go
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func removeNthFromEnd(head *ListNode, n int) *ListNode {
+    tmpHead := &ListNode{Next: head}
+    p1, p2 := tmpHead, tmpHead
+
+    for cnt := 0; cnt < n; cnt++ {
+        p2 = p2.Next
+    }
+
+    for p2.Next != nil {
+        p1, p2 = p1.Next, p2.Next
+    }
+
+    tmp := p1.Next.Next
+    p1.Next = tmp
+
+    return tmpHead.Next
+}
+```
+
 ### "82. Remove Duplicates from Sorted List II"
 
 ```Go
@@ -25,6 +54,66 @@ func deleteDuplicates(head *ListNode) *ListNode {
         }
     }
     return dummyHead.Next
+}
+```
+
+### "24. Swap Nodes in Pairs"
+
+```Go
+func swapPairs(head *ListNode) (ret *ListNode) {
+    dummy := &ListNode{Next: head}
+    pre, cur := dummy, head
+
+    for cur != nil && cur.Next != nil {
+        next := cur.Next
+        pre.Next = next
+        cur.Next = next.Next
+        next.Next = cur
+        pre, cur = cur, cur.Next
+    }
+
+    return dummy.Next
+}
+```
+
+### "25. Reverse Nodes in k-Group"
+
+```Go
+func reverseKGroup(head *ListNode, k int) *ListNode {
+    dummy := &ListNode{Next: head}
+    pre := dummy
+
+    for head != nil {
+        tail := pre
+        for i := 0; i < k; i++ {
+            tail = tail.Next
+            if tail == nil {
+                return dummy.Next
+            }
+        }
+
+        next := tail.Next
+        head, tail = reverse(head, tail)
+        pre.Next = head
+        tail.Next = next
+        pre = tail
+        head = next
+    }
+
+    return dummy.Next
+}
+
+func reverse(head, tail *ListNode) (newHead, newTail *ListNode) {
+    pre, cur := (*ListNode)(nil), head
+
+    for pre != tail {
+        tmp := cur.Next
+        cur.Next = pre
+        pre = cur
+        cur = tmp
+    }
+
+    return tail, head
 }
 ```
 

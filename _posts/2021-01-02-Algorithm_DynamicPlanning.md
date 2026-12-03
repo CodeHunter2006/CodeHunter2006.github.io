@@ -328,6 +328,45 @@ func isMatch(s string, p string) bool {
 }
 ```
 
+### "44. Wildcard Matching"
+
+```Go
+func isMatch(s string, p string) bool {
+    m, n := len(s), len(p)
+
+    // 这里 i j 是 dp 的下标，比实际下标 +1
+    match := func(i, j int) bool {
+        if i < 1 {
+            return false
+        }
+        return s[i-1] == p[j-1] || p[j-1] == '?'
+    }
+
+    dp := make([][]bool, m+1)
+    for i := range dp {
+        dp[i] = make([]bool, n+1)
+    }
+    dp[0][0] = true
+
+    for i := 0; i <= m; i++ {
+        for j := 1; j <= n; j++ {
+            if p[j-1] == '*' {
+                // dp[i][j-1] 表示不使用 * 抵消掉当前 s 字符
+                dp[i][j] = dp[i][j] || dp[i][j-1]
+                if i > 0 {
+                    // dp[i-1][j] 表示抵消掉前一个 s 字符
+                    dp[i][j] = dp[i][j] || dp[i-1][j]
+                }
+            } else if match(i, j) {
+                dp[i][j] = dp[i][j] || dp[i-1][j-1]
+            }
+        }
+    }
+
+    return dp[m][n]
+}
+```
+
 ### "72. Edit Distance"
 
 ```Golang

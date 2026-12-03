@@ -225,6 +225,7 @@ return ans
 
 示例：
 [`82. Remove Duplicates from Sorted List II` Golang]()
+[`19. Remove Nth Node From End of List` Golang]()
 
 ### 链表相交点
 
@@ -361,7 +362,6 @@ Treap 是一个二叉搜索树，同时保持堆的结构，在插入时通过�
 
 - Treap 查询过程和普通的 BST 是一样的，差别是在插入、删除后进行堆维护旋转
 - 插入过程：
-
   1. 插入新元素时，除了元素本身的值，结点上要加一个随机优先级 priority
   2. 插入先按照一般的 BST 插入，然后根据 priority 进行堆维护旋转
   3. 假设维护一个最小堆，如果当前结点是父结点的左子结点同时 priority 小于父结点，那么就进行右旋；反之左旋
@@ -424,7 +424,6 @@ Segment Tree 是一个二叉平衡树，所以更新和查找性能较好。
 Segment Tree 和 BIT 都是在开始时确定规模，然后基本结构不再改变，只是逐个更新和求和计算。
 
 - 各函数时间复杂度：
-
   - build(start, end, vals) -> O(n);
   - update(index, value) -> O(logn);
   - rangeQuery(start, end) -> O(logn + k); k 是与规模有关的一个值，通常不会太大。
@@ -572,10 +571,8 @@ dijkstra 求得图中起始点到各个可达点的最短距离，并且它检�
 欧拉路径是指有限有向图中，经过所有节点，但每个节点只被访问一次的路径。
 
 - 欧拉路径要在欧拉图可以找到，满足欧拉图的条件：
-
   1. 图是连通的，图上任意两点总有路径相连。
   2. 下面满足两者之一就可以：
-
   - 2.1 有且只有一个点的入度比出度少 1（作为欧拉路径的起点），有且只有一个点的入度比出度多 1（作为终点），且其余点入度=出度。
   - 2.2 所有点入度=出度。
 
@@ -619,12 +616,10 @@ dijkstra 求得图中起始点到各个可达点的最短距离，并且它检�
   在强联通图的基础上，加上一些结点和边，使得当前的图不再强联通，称原来强连通的部分为强连通分量。单独的一个结点是一个独立的强联通分量。
 
 - 求强连通图的作用：
-
   - 在图论问题求解前，可以将强联通分量合为一个点，以简化之后的计算
   - 求强联通分量的过程可以分析出环、环的长度、关键连接结点(即去掉这些点后，图将被分割)
 
 - 一般用**Tarjan's Algorithm**分析，步骤：
-
   1. DFS 遍历每一个点，在点上有两个属性：`DFN_i`(Depth First Node)表示遍历过程的结点序号(递增)；`LOW_i`表示该点向前可追溯的最小时间戳(遍历序号)。
   2. 用 DFS 的算法遍历结点，保证结点只被遍历一次，设置`DFN_i`和`LOW_i`，在遍历过程中用栈记录每个结点
   3. 如果下个结点的`DFN_next`小于当前`DFN_i`，找到环、开启回溯模式，则`LOW_i = DFN_next`，在回溯过程中也要更新`LOW_i`
@@ -717,7 +712,6 @@ Rolling Hash 算法的真实名字是**Rabin-Karp algorithm**，主要用于**�
   这里选 26 是因为小写字母共 26 个，可以根据情况调整。
 
 - Window 移动时 HashCode 计算的基本步骤：设窗口长度为`k`、当前下标为`i`
-
   1. 窗口右移：`hashCode *= 26`
   2. 删除尾部元素: `hashCode -= nums[i-k]*(26^k)`
   3. 添加新元素：`hashCode += nums[i]*(26^0)`
@@ -936,14 +930,12 @@ Minimax 可以有两种解法：`DFS+memory`和`DP`。用 DFS 的方式更直观
 
 - 利用数组位置
   有时题目给定的数组元素只需要遍历一遍，这时可以利用原数组位置存储遍历结果以便后面使用。这样可以节省空间，对逻辑也没有干扰。
-
   - 示例：
     "448. Find All Numbers Disappeared in an Array"
     "645. Set Mismatch"
 
 - 利用 bit 位
   有时题目给定的数组元素有效位并不多，比如元素是 int32 型而表示的数范围是 1byte 内，那么实际上有将近 3byte 是可以利用的空间，可以存储一些中间结果。
-
   - 好处：
     1. 减少空间复杂度，直接利用原有输入参数的空间
     2. 不需要考虑映射关系，直接在原地操作即可
@@ -971,9 +963,13 @@ Minimax 可以有两种解法：`DFS+memory`和`DP`。用 DFS 的方式更直观
 ### 常数内尝试
 
 有时可以利用题目条件中某个参数数量有限，可以穷举所有该参数也不会影响时间复杂度，这时可用这种思路解决。
+或者对数组进行有限次遍历，最终时间复杂度仍然为`O(n)`。
 
-- 示例：穷举所有不同字母数量。
-  ["395. Longest Substring with At Least K Repeating Characters" SlidingWindow Golang]()
+- 示例：
+  - 穷举所有不同字母数量
+    ["395. Longest Substring with At Least K Repeating Characters" SlidingWindow Golang]()
+  - 找到第一个缺失的正整数
+    ["41. First Missing Positive" Array]()
 
 ### 固定方向检测
 
@@ -1057,13 +1053,11 @@ Minimax 可以有两种解法：`DFS+memory`和`DP`。用 DFS 的方式更直观
 ### Discretization 离散化处理
 
 - 有些情况下，给定的数组不能符合算法需要的前提条件，这时可以利用 Discretization 重整为符合条件的数组，比如：
-
   1. 元素太**稀疏**，无法用 bucket/DSU/BIT/ST 算法
   2. 元素包含**负数**，而目标算法只能用于正整数
   3. 元素种类不同，我们只关心元素**顺序关系**而不关心元素值，想把顺序关系简化
 
 - Discretization 步骤：
-
   1. clone 原数组，对新数组进行排序，得到有序数组
   2. 准备一个 HashMap，key 是元素值、value 第一次加入该元素时 HashMap 的容量。
      遍历有序数组，构建 HashMap。HashMap 的 value 值，就是原不重复元素的 **紧密排列**
@@ -1093,7 +1087,6 @@ Minimax 可以有两种解法：`DFS+memory`和`DP`。用 DFS 的方式更直观
 ## 取模(Modulo)和取余(Remainder)
 
 - 计算公式 `r = a%q` <=> `r = a - n*q`，取`n`使得`|r|<|q|`
-
   - `r` 表示结果
   - `a` 表示被除数
   - `q` 表示除数
@@ -1115,6 +1108,12 @@ Minimax 可以有两种解法：`DFS+memory`和`DP`。用 DFS 的方式更直观
 参考：
 [7. 整数反转]()
 
+## 输入数组中有重复元素，但是最终结果不允许重复
+
+- 这种往往可以用`nums[i-1] == [i]`的方式快速跳过重复元素，这里注意一定是`[i-1]`，因为`[i]`已经处理过
+- 示例：
+  ["15. 3Sum" TwoPointers]()
+
 # Golang Tips
 
 - LeetCode 可以用`fmt`输出调试，无法用`log`输出
@@ -1131,11 +1130,17 @@ Minimax 可以有两种解法：`DFS+memory`和`DP`。用 DFS 的方式更直观
   }
   ```
 
-- 自己实现 max/min 函数
+- 由于 min max abs 很容易实现，所以官方未提供(官方只实现了 float64 的方法)，需自己实现
 
   ```Go
   func max(a, b int) int {
     if a > b {  // 注意这里不用 >= 符号，没有必要
+       return a
+    }
+    return b
+  }
+  func min(a, b int) int {
+    if a < b {
        return a
     }
     return b
@@ -1148,6 +1153,12 @@ Minimax 可以有两种解法：`DFS+memory`和`DP`。用 DFS 的方式更直观
         }
     }
     return ret
+  }
+  func abs(a int) int {
+    if a > 0 {
+      return a
+    }
+    return -1 * a
   }
   ```
 
