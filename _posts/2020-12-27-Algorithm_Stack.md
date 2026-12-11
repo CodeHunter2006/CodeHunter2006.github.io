@@ -44,12 +44,6 @@ func longestValidParentheses(s string) int {
 func largestRectangleArea(heights []int) (ret int) {
     stack := []int{-1}
 
-    max := func(val int) {
-        if val > ret {
-            ret = val
-        }
-    }
-
     for i := 0; i < len(heights); i++ {
         for stack[len(stack)-1] != -1 && heights[stack[len(stack)-1]] >= heights[i] {
             top := stack[len(stack)-1]
@@ -63,6 +57,49 @@ func largestRectangleArea(heights []int) (ret int) {
         top := stack[len(stack)-1]
         stack = stack[:len(stack)-1]
         max(heights[top] * (len(heights) - 1 - stack[len(stack)-1]))
+    }
+
+    return ret
+}
+```
+
+### "85. Maximal Rectangle"
+
+```Go
+func maximalRectangle(matrix [][]byte) (ret int) {
+    m, n := len(matrix), len(matrix[0])
+    col := make([]int, m)
+    for i := range n {
+        for j := range m {
+            if matrix[j][i] == '1' {
+                col[j]++
+            } else {
+                col[j] = 0
+            }
+        }
+        ret = max(ret, maxRect(col))
+    }
+
+    return ret
+}
+
+func maxRect(col []int) (ret int) {
+    s := []int{-1}
+
+    for i, num := range col {
+        for len(s) > 1 && col[s[len(s)-1]] >= num {
+            top := s[len(s)-1]
+            s = s[:len(s)-1]
+            ret = max(ret, (i-1-s[len(s)-1])*col[top])
+        }
+
+        s = append(s, i)
+    }
+
+    for len(s) > 1 {
+        top := s[len(s)-1]
+        s = s[:len(s)-1]
+        ret = max(ret, (len(col)-1-s[len(s)-1])*col[top])
     }
 
     return ret

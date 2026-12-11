@@ -117,6 +117,45 @@ func reverse(head, tail *ListNode) (newHead, newTail *ListNode) {
 }
 ```
 
+### "92. Reverse Linked List II"
+
+```Go
+func reverseBetween(head *ListNode, left int, right int) *ListNode {
+    dummyHead := &ListNode{Next: head}
+    pre1 := dummyHead
+    for _ = range (left-1) {
+        pre1 = pre1.Next
+    }
+    cur2 := pre1.Next
+    for _ = range (right-left) {
+        cur2 = cur2.Next
+    }
+
+    tmp := cur2.Next
+    cur1 := pre1.Next
+
+    // 断开连接，避免 reverse 出错
+    cur2.Next = nil
+
+    reverse(cur1, cur2)
+
+    pre1.Next = cur2
+    cur1.Next = tmp
+
+    return dummyHead.Next
+}
+
+func reverse(head, tail *ListNode) {
+    pre, cur := (*ListNode)(nil), head
+    for cur != nil {
+        tmp := cur.Next
+        cur.Next = pre
+        pre = cur
+        cur = tmp
+    }
+}
+```
+
 ### "138. Copy List with Random Pointer"
 
 ```Go

@@ -72,6 +72,45 @@ func searchInsert(nums []int, target int) int {
 }
 ```
 
+### "74. Search a 2D Matrix"
+
+```Go
+func searchMatrix(matrix [][]int, target int) bool {
+    m, n := len(matrix), len(matrix[0])
+
+    l, r := -1, m
+    for l+1 < r {
+        mid := (l+r)>>1
+        if matrix[mid][0] <= target {
+            l = mid
+        } else {
+            r = mid
+        }
+    }
+
+    if l == -1 {
+        return false
+    }
+    row := l
+
+    l, r = -1, n
+    for l+1 < r {
+        mid := (l+r)>>1
+        if matrix[row][mid] <= target {
+            l = mid
+        } else {
+            r = mid
+        }
+    }
+
+    if l == -1 {
+        return false
+    }
+
+    return matrix[row][l] == target
+}
+```
+
 ### "81. Search in Rotated Sorted Array II"
 
 ```Go

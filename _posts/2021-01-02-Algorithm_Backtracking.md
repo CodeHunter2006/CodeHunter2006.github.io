@@ -81,6 +81,50 @@ func subsets(nums []int) (ret [][]int) {
 }
 ```
 
+### "51. N-Queens"
+
+```Go
+func solveNQueens(n int) (ret [][]string) {
+    // visited: row, col, diag, andiag
+    vR, vC, vD1, vD2 := make([]bool, n), make([]bool, n), make([]bool, 2*n-1), make([]bool, 2*n-1)
+    pre := make([]string, 0, n)
+
+    var dfs func(int)
+    dfs = func(x int) {
+        if x == n {
+            ret = append(ret, append([]string{}, pre...))
+            return
+        }
+        for y := range n {
+            if vR[x] || vC[y] || vD1[x+y] || vD2[x-y+n-1] {
+                continue
+            }
+            pre = append(pre, createStr(y, n))
+            vR[x], vC[y], vD1[x+y], vD2[x-y+n-1] = true, true, true, true
+            dfs(x+1)
+            vR[x], vC[y], vD1[x+y], vD2[x-y+n-1] = false, false, false, false
+            pre = pre[:len(pre)-1]
+        }
+    }
+    dfs(0)
+
+    return ret
+}
+
+func createStr(i, n int) string {
+    ret := make([]byte, n)
+    for x := range n {
+        if x == i {
+            ret[x] = 'Q'
+        } else {
+            ret[x] = '.'
+        }
+    }
+
+    return string(ret)
+}
+```
+
 ### "95. Unique Binary Search Trees II"
 
 ```Go

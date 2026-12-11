@@ -7,22 +7,6 @@ tags: Algorithm Leetcode
 
 记录 Brute Force 的算法实现
 
-### "45. Jump Game II"
-
-```Go
-func jump(nums []int) int {
-    maxPos, end, steps := 0, 0, 0
-    for i := 0; i < len(nums)-1; i++ {
-        maxPos = max(maxPos, i + nums[i])
-        if i == end {
-            end = maxPos
-            steps++
-        }
-    }
-    return steps
-}
-```
-
 ### "32. Longest Valid Parentheses" Golang
 
 ```Go
@@ -58,6 +42,55 @@ func longestValidParentheses(s string) int {
     }
 
     return maxLength
+}
+```
+
+### "45. Jump Game II"
+
+```Go
+func jump(nums []int) int {
+    maxPos, end, steps := 0, 0, 0
+    for i := 0; i < len(nums)-1; i++ {
+        maxPos = max(maxPos, i + nums[i])
+        if i == end {
+            end = maxPos
+            steps++
+        }
+    }
+    return steps
+}
+```
+
+### "53. Maximum Subarray"
+
+```Go
+func maxSubArray(nums []int) (ret int) {
+    ret = nums[0]
+    for i := 1; i < len(nums); i++ {
+        if nums[i-1] > 0 {
+            nums[i] += nums[i-1]
+        }
+        ret = max(ret, nums[i])
+    }
+
+    return ret
+}
+```
+
+### "55. Jump Game"
+
+```Go
+func canJump(nums []int) bool {
+    n := len(nums)
+    lasPos := n-1
+
+    for i := n-1; i >= 0; i-- {
+        if nums[i]+i >= lasPos {
+            lasPos = i
+        }
+    }
+
+    return lasPos == 0
 }
 ```
 

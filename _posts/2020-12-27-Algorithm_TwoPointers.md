@@ -226,6 +226,29 @@ func trap(height []int) (ret int) {
 }
 ```
 
+### "75. Sort Colors"
+
+```Go
+func sortColors(nums []int)  {
+    n := len(nums)
+    i, l, r := 0, 0, n-1
+
+    for i <= r {
+        for ; l < n && nums[l] == 0; l++ {}
+        for i = l; i < n && nums[i] == 1; i++ {}
+        for ; r >= 0 && nums[r] == 2; r-- {}
+
+        if i > r { break }
+
+        if nums[i] == 0 && i > l {
+            nums[i], nums[l] = nums[l], nums[i]
+        } else if nums[i] == 2 && i < r {
+            nums[i], nums[r] = nums[r], nums[i]
+        }
+    }
+}
+```
+
 ### "457. Circular Array Loop"
 
 ```C++

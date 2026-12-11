@@ -310,8 +310,8 @@ tags: Algorithm Leetcode
 - 思路：BinarySearch
   这道题是在二分查找的基础上，增加一层排除法逻辑，使得每次都能缩小一半查找范围。
 - 步骤：
-  - 最外层 for 循环，条件是`l <= r`
-  - for 内第一层 if 如果左右其中一部分是有序的，则认为另一部分无序，根据有序的继续判断
+  - 最外层 for 循环，条件是`l <= r`，这里和普通的二分查找条件不同，两个下标可以重叠
+  - for 内第一层 if 如果左右其中一部分是有序的，则认为另一部分无序，根据有序的继续判断。注意判断有序时 l 或 r 一侧的条件是带 = 的
   - 第二层 if 如果 targe 在范围内，则继续缩小范围，否则丢弃当前范围，l r 进行移动。注意这里 if 判断的 = 要和 l 或 r 放在一起，这样可以明确移动方向
 
 ["33. Search in Rotated Sorted Array" Binary Search]()
@@ -452,7 +452,7 @@ tags: Algorithm Leetcode
 
 - 解法：DFS + 去重
   - 利用 DFS，每次 DFS 调用处理当前结果下标，DFS 中对所有元素遍历，跳过已经处理过的元素
-  - 由于结果不允许重复，并且不区分顺序，所以一上来对输入进行排序
+  - 由于结果不允许重复，并且不区分顺序，所以一上来对输入进行排序，这样便于让重复的元素连在一起便于跳过操作
   - 通过`if i > 0 && !vis[i-1] && v == nums[i-1] { continue }`跳过重复的元素，这里假设前面相同元素已经生成过结果，所以当前元素就不要再生成了
 
 ["47. Permutations II" DFS]()
@@ -468,7 +468,7 @@ tags: Algorithm Leetcode
       再加上遍历 4 个元素的坐标相互影响，不应产生后效性，即元素`(0,0)`影响到的四个元素未来都不能再动了，
       第一行的元素变动会影响到第一列的元素，所以第二行第一列就不能再动了，
       最终的第二层循环是这样的：`for y := x; y < n-x-1; y++`，
-      最后的变动会形成一个倒三角形
+      最后的变动会形成一个**倒三角形**
     - 如果边长 n 是奇数，那中间的元素要跳过，所以第一重循环的范围是`for x := 0; x < n>>1; x++`
 
 ["48. Rotate Image" Geometry]()
@@ -493,14 +493,90 @@ tags: Algorithm Leetcode
 
 ["50. Pow(x, n)" Math]()
 
+### "51. N-Queens"
+
+- 解法：回溯
+  - dfs 入参是行号，dfs 内对每列都尝试一下
+  - 重点要准备四个 visted 数组：行、列、左斜线、右斜线。用来判断和前面是否有冲突。注意斜线数量是`2*n-1`
+  - 其中右斜线的下标比较特殊：`x - y + n - 1`
+
+["51. N-Queens" Backtracking]()
+
+### "53. Maximum Subarray"
+
+- 解法：BruteForce
+  - 遍历，同时计算四个值：当前值、之前的和、当前的和、最大和
+  - 如果之前的和 > 0 则表示之前的序列有正向作用，比如前面是 4 当前是 -1，这时计算当前和累加之前的和；如果之前的和是负值，则当前和不累加之前和
+  - 由于前面的下标不再有用，所以直接利用当前位置存储当前和即可
+
+["53. Maximum Subarray" BruteForce]()
+
+### "55. Jump Game"
+
+- 解法：BruteForce
+  - 记录一个最靠左的位置能到达目的地的下标 minPos，起始值为 n-1
+  - 从右向左遍历，如果当前下标加当前值大于等于 minPos，增更新 minPos 为当前下标
+  - 如果 minPos 最后为 0，说明可以到达
+
+["55. Jump Game" BruteForce]()
+
+### "57. Insert Interval"
+
+- 解法：
+  - 遍历 intervals 按 newInterval 和 interval 三种可能性讨论：
+    - 如果 interval 在 newInterval 右侧无交集，则把 newInterval 插到前面
+    - 如果 interval 在 newInterval 左侧无交集，这把 interval 正常插入结果
+    - 如果 interval 和 newInterval 有交集，则暂时不插入，把 newInterval 范围扩大准备之后的插入
+    - 注意在循环结束后再检查一下是否插入过，如果没有则插入末尾
+
+["57. Insert Interval" Array]()
+
+### "60. Permutation Sequence"
+
+- 解法：Math + 迭代缩小规模
+  - 有 n 个元素，以某个元素为开头的数字的排列数量是`(n-1)!`个，这样的排列分为 n 个 block
+  - 通过 n 和 k 的取余，每次可以确认当前应该是第几 block，即确定开头的数字
+  - 然后逐步缩小范围，最后确定最终数字
+  - 步骤：
+    - 计算阶乘数组，以便后面参考
+    - 准备候选数字 slice
+    - 逐步计算首数字，最终找到答案
+  - 注意对 k 先 -- 运算，可以简化运算，直接计算书候选数字下标
+
+["60. Permutation Sequence" Math]()
+
 ### "61. Rotate List"
 
 - 难点：
   - 题目最后列出限制条件`0 <= k <= 2 * 10^9`，所以要先遍历一遍计算总结点数 n，然后用用总节点数取模计算出跳转数
 
+### "62. Unique Paths"
+
+- 解法1(超时)：dfs
+  - 每步 dfs 尝试 x+1 或 y+1，如果刚好到结果为止则结果 ++
+  - `m*n == 100` 时超时
+
+- 解法2：DP
+  - 设一个 dp 二维数组，数组里每个位置代表从上一个位置到这里不重复的走法数量
+  - 状态转移方程是`dp[x][y] = dp[x][y] + dp[x-1][y] + dp[x][y-1]`
+  - 为了方便转移，dp 数组可以比实际容量大一圈
+  - 由于每一行只用一次，所以可以只创建一行进行迭代，减少内存使用
+
+["62. Unique Paths" Dynamic Planning]()
+
+### "63. Unique Paths II"
+
+- 解法：参考"62. Unique Paths"
+  - 在转移方程时考虑下面情况：
+    - 如果当前是石头，则跳过
+    - 如果上面是石头，则不能从上一位置累加
+    - 如果左边是石头，则不能从左边累加
+  - 另外，也要考虑目的地是石头的情况
+
 ### "64. Minimum Path Sum"
 
-- 思路：这道题有较好的 DP 解决方案，所以用 DFS 时性能相比较差就会超时。解决思路：从右下角开始动态规划，计算每个下一个位置可能的最小值。利用原空间就可以完整 DP 过程。
+- 思路：这道题有较好的 DP 解决方案，所以用 DFS 时性能相比较差就会超时。
+  - 解决思路：从左上角开始动态规划，计算当前位置从前一步来的累加最小值。利用原空间就可以完整 DP 过程。
 
 ### "65. Valid Number"
 
@@ -511,10 +587,18 @@ tags: Algorithm Leetcode
 
 ["65. Valid Number" StructDesign]()
 
+### "68. Text Justification"
+
+- 解法：贪心
+  - 循环累加单词，当累加长度及空格超过最大值则进行一批处理
+  - 处理时第一个单词后面可能要多加空格(无法整除的空格数)
+  - 最后处理完毕也要再处理一次，可以搞个方法
+  - 利用`strings.Builder`提高拼接效率
+
 ### "69. Sqrt(x)"
 
 - 二分查找法:
-  - 在 1~x 之间进行二分查找，条件为`m > x/m`，注意这里没有用`m * m > x`因为可能溢出，
+  - 在 1~x 之间进行二分查找，条件为`m > x/m`，注意这里没有用`m * m > x`因为可能溢出
   - 使用`/`会比乘法慢一些，但是二分查找的时间复杂度是 O(logn)所以问题不大。
   - 使用二分查找法效率比牛顿迭代法稍高。
 
@@ -533,7 +617,7 @@ tags: Algorithm Leetcode
 - 编辑距离在机器翻译、语音识别等数据科学领域经常用到。
 - 动态规划解法：
   1. 用 dp[i][j]代表 word1[i]到 word2[j]的编辑距离，从空字符串开始演化，所以二维矩阵的范围要大 1。
-  2. 初始化第 0 行和第 0 列，然后遍历计算 dp[i][j]。转移公式是：dp[i][j] = min(dp[i-1][j]+1, min(dp[i][j-1]+1, dp[i-1][j-1] + (word1[i] == word2[j]? 0, 1)))。
+  2. 初始化第 0 行和第 0 列，距离和下标一致，然后遍历计算 dp[i][j]。转移公式是：dp[i][j] = min(dp[i-1][j]+1, min(dp[i][j-1]+1, dp[i-1][j-1] + (word1[i] == word2[j]? 0, 1)))。
   3. 最后返回 dp[m][n]。
 
 ["72. Edit Distance" DP Golang]()
@@ -541,9 +625,11 @@ tags: Algorithm Leetcode
 ### "73. Set Matrix Zeroes"
 
 - 考点：
-  - "in place"思想
-  - 二进制压缩，用单独标记记录第一行和第一列
-  - 利用逆序处理，利用第一行的标记作用
+  - 基本思路是两个数组分别记录行、列是否出现过 0，先遍历一遍矩阵记录这两个数组；再遍历一遍矩阵根据这两个数组赋值为0
+  - "in place"思想，利用原有 0 行 0 列作为那两个数组，避免额外数组
+  - 二进制压缩，用单独标记记录第一行和第一列，这样只要两个变量额外空间就可以实现
+  - 利用逆序处理，利用第一行的标记作用，这样可以只用一个额外变量就可以实现
+  - PS: 这个容量追求太极端了，一般不用这么优化，只是属于扩展思考
 
 ["73. Set Matrix Zeroes" Array C++]()
 
@@ -557,7 +643,10 @@ tags: Algorithm Leetcode
 - 解法 2: 两次二分查找
   - 先纵向二分查找，先找到刚好小于等于目标值的位置
   - 再横向二分查找，找到目标
+  - 二分查找时注意边界条件设置，l 是目标值，可以等于 target
 - 时间复杂度：O(logm+logn)
+
+["74. Search a 2D Matrix" Binary Search]()
 
 - 解法 3: 拼接二维数组为一维，一次二分查找
   - 由于每行一定大于上一行，可以将每行首位拼接，组成一个有序数组
@@ -566,6 +655,26 @@ tags: Algorithm Leetcode
 
 ["74. Search a 2D Matrix" Array Golang]()
 
+### "75. Sort Colors"
+
+- 这道题是荷兰计算机科学家 Dijkstra 提出的"荷兰国旗(红白蓝三色)问题"
+
+- 解法1：基数排序
+  - 先扫描一遍，统计三种颜色各自的数量，然后就知道各自的起始下标
+  - 第二次扫描，分别记录三个游标，每个元素放到对应的分类范围内
+
+- 解法2：参考快速排序的双指针
+  - 三个指针初始值，p0=0、p2=n-1、i=0，确保下面三个区域
+    - `[0, p0)==0`
+    - `[p0, i)==1`
+    - `(p2, n-1]==2`
+    - 注意初始状态时，p0 p2 都是空区间
+  - 逐步遍历 i，遍历时将 i 位置的元素合理的和 p0 p2 交换，交换后 p0 p2 要指向区域边缘外
+  - 当 i > p2 时遍历结束
+  - 时间复杂度`O(n)`，空间复杂度`O(1)`
+
+["75. Sort Colors" ]()
+
 ### "76. Minimum Window Substring"
 
 - 解法：SlidingWindow
@@ -573,9 +682,6 @@ tags: Algorithm Leetcode
     - 用 map 统计 target 字符串所需各个字符数量
     - 向右滑动窗口 right 边，累加字符数量，直到满足目标条件
     - 向右滑动窗口 left 边，去掉逐个去掉左边元素，每次执行条件检查函数，同时记录最小窗口和起始位置
-  - 优化：
-    - 每次都检查所有字母数量是否匹配比较耗时，可以利用变动时的边界条件，记录满足条件的字符数量是否有变化。
-      这样可以用数组记录、每次变化无需轮询检查所有字母
 
 ### "78. Subsets"
 
@@ -615,6 +721,7 @@ tags: Algorithm Leetcode
     2. 当某一位置 height 值缩小时，那么之后就很难计算前面的面积了，所以就要把前面比当前值高的 stack 出栈，并计算前面的面积。
     3. 注意，计算面积时，宽度要当前下标和前面的"背影"相减，所以栈底是-1。
     4. 注意，计算面积时，当前的 i 是不取的，所以要 -1。
+    5. 遍历完数组后，由于 stack 中可能残留未计算的内容，所以需要再计算一遍
   - 时间复杂度：`O(n)`
 
 ["84. Largest Rectangle in Histogram" Stack Golang]()
@@ -624,16 +731,26 @@ tags: Algorithm Leetcode
 - 解法：DP + Monotone Stack
   - 思路：
     - 本题基于"84. Largest Rectangle in Histogram"
-    - 可以逐步对每列进行 DP 累加统计，统计左边到目前列的连续 1 的个数
-    - 然后这个 DP 数组就可以作为`largestRectangleArea`的参数进行统计了
+    - 可以逐步对每列进行 DP 累加统计，统计左边到目前列的连续 1 的个数。注意外层循环是按列，这样内层循环能对列进行累加
+    - 然后这个 DP 数组就可以作为`maxRect`的参数进行统计了
   - 时间复杂度：
-    由于`largestRectangleArea`的时间复杂度为`O(n)`，所以本题目时间复杂度为`O(mn)`
+    由于`maxRect`的时间复杂度为`O(m)`，所以本题目时间复杂度为`O(m*m*n)`
+
+["85. Maximal Rectangle" Stack]()
+
+### "87. Scramble String"
+
+- DP，太难，跳过
 
 ### "88. Merge Sorted Array"
 
 - 思路：归并排序
-  - 利用原有数组容量和顺序特性，从大到小进行归并排序
+  - 利用原有数组容量足够和顺序特性，从大到小进行归并排序
   - 时间复杂度 O(n)，空间复杂度 O(1)
+
+### "89. Gray Code"
+
+- 格雷编码，逻辑比较特殊，跳过
 
 ### "90. Subsets II"
 
@@ -651,11 +768,10 @@ tags: Algorithm Leetcode
     - 对于长度为 n 的 nums 中所有元素可以"选"和"不选"，可以看作是 n 位二进制数的每一位进行选取或不选操作。
       可以设一个 n 位的 mask 二进制数，则 0/1 序列对应的二进制数量正好为`[0,(2^n)-1]`
       (题目的 n 较小，也使得 mask 方案成为可能)
-    - 考虑`[1,2,2]`这种情况，取下标"0 1"和"1 2"的结果是一样的，都是`[1,2]`。
-      可以推导出如果元素 x 与前面的元素 y 相同，如果 y 没有取而取了 x，则包含 x 的子集必然会出现在包含 y 的所有子集中，
-      所以可以跳过这种情况，继续下一个 mask 处理
+    - 考虑`[1,2,2]`这种情况，取下标"0 1"和"0 2"的结果是一样的，都是`[1,2]`。
+      可以推导出如果元素 x 与前面的元素 y 相同，如果 y 没有取而取了 x，则包含 x 的子集必然会出现在包含 y 的所有子集中，所以可以跳过这种情况，继续下一个 mask 处理。对应的条件是：`i > 0 && v == nums[i-1] && (mask>>(i-1))&1 == 0`
   - 优点：
-    利用二进制操作性能较高
+    利用二进制操作性能较高，代码逻辑也较为简单
 
 ["90. Subsets II" Golang bit mask]()
 
@@ -688,6 +804,20 @@ tags: Algorithm Leetcode
 
 ["91. Decode Ways" DP Golang]()
 
+### "92. Reverse Linked List II"
+
+- 解法：
+  - 创建辅助方法`reverse(head, tail)`，可以反转链表
+  - 创建 dummyHead，找到两个节点的前置节点
+  - 注意，一定要把多余连接断开，然后把两个节点传入`reverse`方法
+  - 最后拼接一下
+
+["92. Reverse Linked List II" ]()
+
+### "93. Restore IP Addresses"
+
+- 解法：讨论各种情况，跳过
+
 ### "95. Unique Binary Search Trees II"
 
 - 解法：Backtracking + Recur
@@ -702,12 +832,21 @@ tags: Algorithm Leetcode
 
 ["95. Unique Binary Search Trees II" Backtraking]()
 
+### "96. Unique Binary Search Trees"
+
+- 解法：DFS + Memory
+  - 选定某个元素作为根，则左右子树的构型数量决定了当前元素的树的构型数量，这个逻辑本身是可以递归的
+  - `n <= 1`时构型只有 1 种
+  - 循环统计
+  - 由于左右子树会重复统计同一数字，所以添加 Memory 可以大大减少运算
+
 ### "97. Interleaving String"
 
 - 解法：二维 DP
   - 类似"edit distance"，进行二维 DP
   - 设`dp[i][j]`表示 s1 前 i 个字符和 s2 前 j 个字符是否可以匹配 s3 前 i+j 个字符
   - 有转移方程`dp[i][j] = dp[i][j] || dp[i-1][j] && s1[i-1] == s3[i+j-1]`
+  - 注意 i 和 j 要从 0 开始循环，这样可以捕获其中一个字符串还未生效的场景
 
 ["97. Interleaving String" DynamicPlanning]()
 
@@ -749,11 +888,21 @@ tags: Algorithm Leetcode
     - 先用 dfs 先序遍历 把每层的结果记录
     - 然后对整体结果反转，得到最终答案
 
+### "108. Convert Sorted Array to Binary Search Tree"
+
+- 解法：recur
+  - 思路：
+    - 题目要求创建平衡的 BST，而且没有动态插入数据所以不需要像 AVL-Tree 那样做旋转平衡，只需要从中间元素作为根节点即可
+    - 用递归方式创建，递归函数传入 left right 返回 root
+  - 时间复杂度`O(n)`，空间复杂度`O(n)`
+
 ### "109. Convert Sorted List to Binary Search Tree"
 
 - 解法：快慢指针 + 递归 + DivideAndConquer + BST
   - 思路：
     - 解法基于"108. Convert Sorted Array to Binary Search Tree"，利用快慢指针实现查找中点
+    - `pre, slow, fast = slow, slow.Next, fast.Next.Next`
+    - 注意 pre 和 slow 如果不同才添加 Left；另外注意要把 pre
 
 ["109. Convert Sorted List to Binary Search Tree" Tree]()
 

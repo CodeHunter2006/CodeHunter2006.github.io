@@ -205,6 +205,33 @@ func trap(height []int) (ret int) {
 }
 ```
 
+### "57. Insert Interval"
+
+```Go
+func insert(intervals [][]int, newInterval []int) (ret [][]int) {
+    merged := false
+    for _, interval := range intervals {
+        if interval[0] > newInterval[1] {
+            if !merged {
+                ret = append(ret, []int{newInterval[0], newInterval[1]})
+                merged = true
+            }
+            ret = append(ret, interval)
+        } else if interval[1] < newInterval[0] {
+            ret = append(ret, interval)
+        } else {
+            newInterval[0] = min(newInterval[0], interval[0])
+            newInterval[1] = max(newInterval[1], interval[1])
+        }
+    }
+    if !merged {
+        ret = append(ret, newInterval)
+    }
+
+    return ret
+}
+```
+
 ### "73. Set Matrix Zeroes"
 
 ```C++
@@ -240,6 +267,28 @@ func searchMatrix(matrix [][]int, target int) bool {
     m, n := len(matrix), len(matrix[0])
     i := sort.Search(m*n, func(i int) bool {return matrix[i/n][i%n] >= target})
     return i<m*n && matrix[i/n][i%n] == target
+}
+
+func searchMatrix(matrix [][]int, target int) bool {
+    m, n := len(matrix), len(matrix[0])
+
+    l, r := -1, m*n
+    var x, y int
+    for l+1 < r {
+        mid := (l+r)>>1
+        x, y = mid/n, mid%n
+        if matrix[x][y] <= target {
+            l = mid
+        } else {
+            r = mid
+        }
+    }
+    if l == -1 {
+        return false
+    }
+    x, y = l/n, l%n
+
+    return matrix[x][y] == target
 }
 ```
 

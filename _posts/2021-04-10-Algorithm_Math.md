@@ -221,6 +221,34 @@ func divide(dividend int, divisor int) (ret int) {
 }
 ```
 
+### "60. Permutation Sequence"
+
+```Go
+func getPermutation(n int, k int) string {
+    fact := make([]int, n+1)
+    fact[0] = 1
+    for i := 1; i <= n; i++ {
+        fact[i] = fact[i-1]*i
+    }
+    digits := make([]int, n)
+    for i := range n {
+        digits[i] = i+1
+    }
+
+    k--
+    ret := make([]byte, 0, n)
+    for i := n; i >=1; i-- {
+        block := fact[i-1]  // 每组大小
+        idx := k / block  // 当前组应选定的数字下标
+        ret = append(ret, '0' + byte(digits[idx]))
+        digits = append(digits[0:idx], digits[idx+1:]...)
+        k %= block
+    }
+
+    return string(ret)
+}
+```
+
 ### "65. Valid Number"
 
 ```C++
@@ -276,15 +304,17 @@ func mySqrt(x int) int {
     if x == 0 {
         return x
     }
+
     l, r := 1, x
     for l+1 < r {
         mid := (l+r)>>1
-        if mid*mid > x {
+        if mid > x/mid {
             r = mid
         } else {
             l = mid
         }
     }
+
     return l
 }
 ```

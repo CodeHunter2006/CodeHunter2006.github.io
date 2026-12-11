@@ -16,6 +16,10 @@ Go 常用包的功能，及注意点
 - 多个 context 对象可形成树形关联，当父 context 取消后，子 context 也会随之取消；子 context 取消后，父 context 不受影响
 - context 是线程安全的
 
+### WithCancel
+
+cancel 函数可以调用多次，不会发生 panic，只有第一次调用起作用
+
 ## container/heap
 
 提供(**最小**)堆相关函数和接口，可以延伸实现优先级队列功能。需要自己实现接口，以满足一个可排序的容器，然后结合函数使用。
@@ -31,7 +35,7 @@ type Interface interface {
 ```
 
 - **注意**
-  对 Heap 的操作一定要通过`heap.XXX`函数执行
+  对 Heap 的操作一定要通过`heap.Push/Pop/Remove`函数执行
 
 - Heap 提供了`remove`函数，需要数组下标作为参数，可以通过堆查找实现`O(logn)`删除指定元素
 
@@ -45,10 +49,6 @@ type Interface interface {
 // 可以利用 Remove + Front/Back 实现 Pop 功能
 l.Remove(l.Front()).(int)
 ```
-
-### WithCancel
-
-cancel 函数可以调用多次，不会发生 panic，只有第一次调用起作用
 
 ## encoding/json
 
@@ -203,7 +203,6 @@ flag.IntVar(&port, "port", 8080, "server port")
 - `%+v` 格式符表示递归打印数据结构的字段名和值
 - `%#v` 递归打印字段名和字段类型和值
 - `%[2]v%[2]v%[1]v` 可以通过这种形式选定后边的第几个参数，避免重复传入相同参数，下标从 1 开始
-
   - 这种 template 还有个好处：如果后面的参数多于要求的，生成的字符串不会报错；而用"%v"的模板，多余的参数会已报错字符串的形式加入结果
 
 - `%02d` 打印整形时前面补`0`，保留`2`位
@@ -559,11 +558,16 @@ sort.Sort(sort.Reverse(sort.IntSlice(s)))
 - `strings.EqualFold(a, b string) bool`
   忽略大小写下，是否相等
 
-`strings.Split(str, seperator string) []string`
-将字符串按照分隔符切割为多个子字符串组成的切片
+- `strings.Split(str, seperator string) []string`
+  将字符串按照分隔符切割为多个子字符串组成的切片
 
-`strings.Builder`
-用于字符串拼接`builder.WriteString("test")`，在大量字符串拼接时性能远高于`+`，只在最后`builder.String()`时申请一次内存。
+- `strings.John(strs []string, seperator string) string`
+  将字符串拼接，中间间隔分隔符
+
+- `strings.Builder`
+  用于字符串拼接`builder.WriteString("test")`，在大量字符串拼接时性能远高于`+`，只在最后`builder.String()`时申请一次内存。Builder 的常用方法：
+  - `Reset()`重置内容
+  - `WriteByte(b Byte)`
 
 `func NewReader(s string) *Reader`
 将 string 转为 io.Reader
